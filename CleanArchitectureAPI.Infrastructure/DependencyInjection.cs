@@ -10,7 +10,7 @@ namespace CleanArchitectureAPI.Infrastructure
     {
         public static IServiceCollection AddInfrastructure(this IServiceCollection services)
         {
-            services.AddScoped<IWeatherForecastRepository, IWeatherForecastRepository>();
+            services.AddScoped<IWeatherForecastRepository, WeatherForecastRepository>();
             return services;
         }
     }

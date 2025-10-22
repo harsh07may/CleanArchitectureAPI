@@ -1,5 +1,7 @@
+using CleanArchitectureAPI.Api.Configurations;
 using CleanArchitectureAPI.Application;
 using CleanArchitectureAPI.Infrastructure;
+using Serilog;
 
 var app = CreateWebApplication(args);
 await ConfigureAndRunApp(app);
@@ -7,7 +9,8 @@ await ConfigureAndRunApp(app);
 WebApplication CreateWebApplication(string[] args)
 {
     var builder = WebApplication.CreateBuilder(args);
-
+    LoggingConfiguration.ConfigureSerilog(builder.Configuration);
+    builder.Host.UseSerilog();
     builder.Services
         .AddSwaggerGen()
         .AddApplication()
@@ -15,6 +18,7 @@ WebApplication CreateWebApplication(string[] args)
 
     // Add services to the container
     builder.Services.AddControllers();
+    builder.Services.AddProblemDetails();
     builder.Services.AddEndpointsApiExplorer();
 
     return builder.Build();
@@ -22,13 +26,15 @@ WebApplication CreateWebApplication(string[] args)
 
 Task ConfigureAndRunApp(WebApplication app)
 {
-    // Configure the HTTP request pipeline
+    app.UseExceptionHandler();
+
+    app.UseSerilogRequestLogging();
+
     if (app.Environment.IsDevelopment())
     {
         app.UseSwagger();
         app.UseSwaggerUI();
     }
-    app.UseStatusCodePages();
     app.UseHttpsRedirection();
     app.UseAuthorization();
     app.MapControllers();
