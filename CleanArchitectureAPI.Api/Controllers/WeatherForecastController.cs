@@ -1,5 +1,7 @@
+using CleanArchitectureAPI.Api.Configurations;
 using CleanArchitectureAPI.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 
 namespace CleanArchitectureAPI.Api.Controllers
 {
@@ -9,9 +11,11 @@ namespace CleanArchitectureAPI.Api.Controllers
     {
         private readonly IWeatherForecastService _service;
         private readonly ILogger<WeatherForecastController> _logger;
+        private readonly AppSettings _appSettings;
 
-        public WeatherForecastController(IWeatherForecastService service, ILogger<WeatherForecastController> logger)
+        public WeatherForecastController(IOptions<AppSettings> appSettings, IWeatherForecastService service, ILogger<WeatherForecastController> logger)
         {
+            _appSettings = appSettings.Value;
             _service = service;
             _logger = logger;
         }
@@ -19,6 +23,7 @@ namespace CleanArchitectureAPI.Api.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<WeatherForecast>>> GetAll()
         {
+            _logger.LogInformation("Fetching all weather forecasts on {ApplicationName}", _appSettings.ApplicationName);
             var forecasts = await _service.GetAllForecastsAsync();
             return Ok(forecasts);
         }

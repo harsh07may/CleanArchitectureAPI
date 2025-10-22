@@ -1,6 +1,7 @@
 using CleanArchitectureAPI.Api.Configurations;
 using CleanArchitectureAPI.Application;
 using CleanArchitectureAPI.Infrastructure;
+using Microsoft.Extensions.Options;
 using Serilog;
 
 var app = CreateWebApplication(args);
@@ -16,6 +17,9 @@ WebApplication CreateWebApplication(string[] args)
         .AddApplication()
         .AddInfrastructure();
 
+    // Configure strongly typed settings objects
+    builder.Services.Configure<AppSettings>(builder.Configuration.GetSection(AppSettings.SectionName));
+
     // Add services to the container
     builder.Services.AddControllers();
     builder.Services.AddProblemDetails();
@@ -26,6 +30,9 @@ WebApplication CreateWebApplication(string[] args)
 
 Task ConfigureAndRunApp(WebApplication app)
 {
+    var appSettings = app.Services.GetRequiredService<IOptions<AppSettings>>().Value;
+    Log.Information("Starting {ApplicationName} v{Version}", appSettings.ApplicationName, appSettings.Version);
+
     app.UseExceptionHandler();
 
     app.UseSerilogRequestLogging();

@@ -11,7 +11,7 @@ namespace CleanArchitectureAPI.Api.Configurations
                 .Enrich.FromLogContext()
                 .Enrich.WithMachineName()
                 .Enrich.WithThreadId()
-                .Enrich.WithProperty("Application", "CleanArchitectureAPI",)
+                .Enrich.WithProperty("Application", "CleanArchitectureAPI")
                 .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
                 .MinimumLevel.Override("System", LogEventLevel.Warning)
                 .MinimumLevel.Override("Microsoft.EntityFrameworkCore", LogEventLevel.Information)
