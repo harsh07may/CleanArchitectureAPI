@@ -1,6 +1,7 @@
 using CleanArchitectureAPI.Api.Configurations;
 using CleanArchitectureAPI.Application;
 using CleanArchitectureAPI.Infrastructure;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using Serilog;
 
@@ -12,6 +13,14 @@ WebApplication CreateWebApplication(string[] args)
     var builder = WebApplication.CreateBuilder(args);
     LoggingConfiguration.ConfigureSerilog(builder.Configuration);
     builder.Host.UseSerilog();
+
+    // Register health checks once and add named checks with tags
+    builder.Services
+    .AddHealthChecks()
+    .AddCheck<HealthCheck>("self", tags: ["liveness"]);
+    //.AddCheck<ReadinessHealthCheck>("readiness-check", tags: ["readiness"]);
+
+    // Register all other services
     builder.Services
         .AddSwaggerGen()
         .AddApplication()
@@ -45,6 +54,18 @@ Task ConfigureAndRunApp(WebApplication app)
     app.UseHttpsRedirection();
     app.UseAuthorization();
     app.MapControllers();
+
+    // Health checl probe
+    app.MapHealthChecks("/health", new HealthCheckOptions
+    {
+        Predicate = r => r.Tags.Contains("liveness"),
+    });
+
+    // TODO: Readiness probe (external dependencies)
+    app.MapHealthChecks("/ready", new HealthCheckOptions
+    {
+        Predicate = r => r.Tags.Contains("readiness"),
+    });
 
     return app.RunAsync();
 }
