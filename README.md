@@ -1,10 +1,22 @@
-# CleanArchitectureAPI
+# Clean Architecture API Template
 
-- Clean Architecture API template (Domain / Application / Infrastructure / API)
+1. Clean Architecture API Template --- Establish folder structure
+   (Domain, Application, Infrastructure, Web) with MediatR and Dependency
+   Injection.
+2. Logging & Global Error Handling --- Implement Serilog, Seq, and
+   custom Middleware for structured error handling.
+3. Configuration Management --- Load configuration from
+   appsettings.json, environment variables, and secret managers.
+4. Exception Handling + ProblemDetails --- Standardized RFC7807 error
+   response format.
+5. Health Checks & Readiness Probes --- Expose `/health` and
+   `/ready` endpoints for container environments.
 
 ## Purpose
 
 A minimal clean-architecture ASP.NET Core Web API template that separates responsibilities into Domain, Application, Infrastructure, and API projects, uses repository pattern abstractions plus dependency injection, and prepares the project for incremental implementation of data persistence and services.
+
+Focuses on setting up a clean architecture template with essential features like logging, error handling, configuration management, and health checks.
 
 ### High-level architecture
 
